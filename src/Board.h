@@ -23,6 +23,7 @@ public:
 	void endTurn();
 
 private:
+
 	sf::RenderWindow& window;
 
 	//Board implementation

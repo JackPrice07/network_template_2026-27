@@ -20,7 +20,9 @@ class Game
 	void keyReleased(const sf::Event::KeyReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	std::unique_ptr<Server> server;
+	std::thread serverThread;
 	std::unique_ptr<Client> client;
+	std::thread clientThread;
 
 	sf::Font font;
 	sf::Text hostText = sf::Text(font);
@@ -29,6 +31,8 @@ class Game
 	
 
  private:
+
+	 std::shared_ptr<Board> _board;
 
 	 enum GameState
 	 {

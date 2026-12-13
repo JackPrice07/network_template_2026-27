@@ -3,6 +3,8 @@
 #include <iostream>
 #include <atomic>
 #include <thread>
+#include "Board.h"
+#include "PacketManager.h"
 
 class Client {
 public:
@@ -11,7 +13,10 @@ public:
 	void run();
 	std::atomic<bool> running = false;
 	std::atomic<bool> connected = false;
+	Client(std::shared_ptr<Board> board);
 
 private:
+	PacketManager packetmanager;
+	std::shared_ptr<Board> board;
 	std::unique_ptr<sf::TcpSocket> socket;
 };

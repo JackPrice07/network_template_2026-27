@@ -1,4 +1,5 @@
 #include "Client.h"
+#include "PacketManager.h"
 
 void Client::connect()
 {
@@ -25,10 +26,14 @@ void Client::input()
 		std::getline(std::cin, str);
 		std::cin.clear();
 
+		sf::Packet packet = packetmanager.packData(str);
+
+		//sf::Packet packet = PacketManager::packData(str);
 		
 		if (connected)
 		{
-			socket->send(reinterpret_cast<char*>(str.data()), str.length());
+			//socket->send(reinterpret_cast<char*>(str.data()), str.length());
+			socket->send(packet);
 		}
 	}
 }
@@ -42,11 +47,13 @@ void Client::run()
 	//recieve messages
 	while (running)
 	{
-		char static_buffer[1028];
+		//char static_buffer[1028];
 		while (connected)
 		{
-			std::size_t recieved;
-			sf::Socket::Status status = socket->receive(static_buffer, 1028, recieved);
+			//std::size_t recieved;
+			//sf::Socket::Status status = socket->receive(static_buffer, 1028, recieved);
+			sf::Packet packet;
+			sf::Socket::Status status = socket->receive(packet);
 
 			if (status == sf::Socket::Status::Disconnected)
 			{
@@ -57,11 +64,31 @@ void Client::run()
 			}
 			else
 			{
+
+				std::string string;
+				sf::Vector2f origin;
+				sf::Vector2f destination;
+
+				packetmanager.unPackData(packet, string, origin, destination);
+
+				if (string.length() > 0)
+				{
+					std::cout << string <<std::endl;
+				}
+
+
 				//treat all data as string and append null terminator
-				if (recieved < 1028) static_buffer[recieved] = '\0';
-				std::cout << static_buffer << std::endl;
+				//if (recieved < 1028) static_buffer[recieved] = '\0';
+				//std::cout << static_buffer << std::endl;
+				
 			}
 		}
 	}
+}
+
+
+Client::Client(std::shared_ptr<Board> _board) : board(_board)
+{
+
 }
 
