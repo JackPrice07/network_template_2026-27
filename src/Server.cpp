@@ -10,6 +10,7 @@ void Server::init()
 	if (listener->listen(53000) != sf::Socket::Status::Done)
 	{
 		std::cout << "Couldn't bind listener to port 53000." << std::endl;
+
 	}
 
 	
@@ -43,6 +44,7 @@ void Server::run()
 
 		//create a thread that listens to the connected socket consturcted inside worker vector
 		workers.emplace_back([&] {
+			std::cout << "Worker thread started" << std::endl;
 			listen(c_sock);
 			std::cout << "Disconnect detected" << std::endl;
 			std::lock_guard<std::mutex> lck(mutex);
@@ -93,6 +95,7 @@ void Server::input()
 
 void Server::listen(sf::TcpSocket& c_socket)
 {
+	std::cout << "LISTEN CALLED" << std::endl;
 	//keep socket active until connection is no longer valid
 	bool continue_receiving = true;
 
@@ -103,6 +106,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 	{
 		sf::Packet packet;
 		sf::Socket::Status status = c_socket.receive(packet);
+		std::cout << "Receive status: " << static_cast<int>(status) << std::endl;
 		//sf::Socket::Status status = c_socket.receive(data, 1028, received);
 
 		if (status == sf::Socket::Status::Disconnected)
@@ -114,6 +118,29 @@ void Server::listen(sf::TcpSocket& c_socket)
 		if (status == sf::Socket::Status::Done)
 		{
 			relay(packet, c_socket);
+			std::cout << " packet recieved by server";
+
+			std::string string;
+			sf::Vector2f origin;
+			sf::Vector2f destination;
+
+			packetmanager.unPackData(packet, string, origin, destination);
+
+			std::cout << "Origin: " << origin.x << ", " << origin.y << std::endl;
+			std::cout << "Destination: " << destination.x << ", " << destination.y << std::endl;
+
+			if (string.length() > 0)
+			{
+				std::cout << string << std::endl;
+			}
+
+			if (origin.x >= 0 && destination.x >= 0)
+			{
+				
+				//std::lock_guard<std::mutex> lck(board_mutex);
+				board->moveByCoords(origin, destination);
+			}
+
 		}
 
 		//if (received < 1028) { data[received] = '\0'; }
@@ -121,23 +148,9 @@ void Server::listen(sf::TcpSocket& c_socket)
 
 		//std::cout << reinterpret_cast<char*>(data) << std::endl;
 
-		std::string string;
-		sf::Vector2f origin;
-		sf::Vector2f destination;
+	
+
 		
-		packetmanager.unPackData(packet, string, origin, destination);
-
-		if (string.length() > 0)
-		{
-			std::cout << string << std::endl;
-		}
-
-		if (origin.x >= 0 && destination.x >= 0)
-		{
-			std::cout << "functionran" << std::endl;
-			//std::lock_guard<std::mutex> lck(board_mutex);
-			//board->moveByCoords(origin,destination)
-		}
 	}
 
 	c_socket.disconnect();
@@ -163,6 +176,15 @@ void Server::relay(sf::Packet packet, sf::TcpSocket& c_socket)
 Server::Server(std::shared_ptr<Board> _board) : board(_board)
 {
 
+}
+
+void Server::send_move(sf::Packet packet)
+{
+	
+	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
+	{
+		connection->send(packet);
+	}
 }
 
 

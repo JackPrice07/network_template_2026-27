@@ -14,6 +14,8 @@ Game::~Game()
     
 }
 
+Move move;
+
 bool Game::init()
 {
     
@@ -36,12 +38,30 @@ bool Game::init()
     joinText.setFillColor(sf::Color::White);
     joinText.setPosition({ 1000.f, 125.f });
 
+
+    
     return true;
 }
 
 void Game::update(float dt)
 {
-
+    std::vector<Move> moves = board->update();
+    
+    if (!moves.empty())
+    {
+        if (server != nullptr)
+        {
+            sf::Packet packet = packetmanager.packData("", moves.back().origin, moves.back().destination);
+            std::cout << "move piece" << std::endl;
+            server->send_move(packet);
+        }
+        else if (client != nullptr)
+        {
+            sf::Packet packet = packetmanager.packData("", moves.back().origin, moves.back().destination);
+            std::cout << "move piece" << std::endl;
+            client->send_move(packet);
+        }
+    }
 }
 
 void Game::render()

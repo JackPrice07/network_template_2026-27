@@ -34,6 +34,8 @@ class Game
 
 	 std::shared_ptr<Board> _board;
 
+	 PacketManager packetmanager;
+
 	 enum GameState
 	 {
 		 MENU,
@@ -43,4 +45,5 @@ class Game
 	sf::RenderWindow& window;
 	std::shared_ptr<Board> board;
 };
+
 

@@ -15,9 +15,11 @@ public:
 	void listen(sf::TcpSocket& c_socket);
 	void send(std::string buffer, sf::TcpSocket& c_socket);
 	void input();
+	void send_move(sf::Packet packet);
 	//std::string buffer,
 	void relay(sf::Packet packet,sf::TcpSocket& c_socket);
 	Server(std::shared_ptr<Board> board);
+
 
 
 private:

@@ -11,6 +11,7 @@ public:
 	void connect();
 	void input();
 	void run();
+	void send_move(sf::Packet packet);
 	std::atomic<bool> running = false;
 	std::atomic<bool> connected = false;
 	Client(std::shared_ptr<Board> board);
