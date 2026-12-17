@@ -16,13 +16,14 @@ public:
 	void send(std::string buffer, sf::TcpSocket& c_socket);
 	void input();
 	void send_move(sf::Packet packet);
-	//std::string buffer,
+	
 	void relay(sf::Packet packet,sf::TcpSocket& c_socket);
 	Server(std::shared_ptr<Board> board);
-
+	
 
 
 private:
+		
 		PacketManager packetmanager;
 		std::shared_ptr<Board> board;
 		std::vector<std::thread> workers;
@@ -30,7 +31,7 @@ private:
 
 		std::unique_ptr<sf::TcpListener> listener;
 		
-
+		int nextPlayerNumber;
 		bool running = true;
 		std::mutex mutex;
 

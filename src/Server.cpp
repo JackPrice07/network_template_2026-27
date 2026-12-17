@@ -13,6 +13,9 @@ void Server::init()
 
 	}
 
+	board->setNumber(0);
+	
+
 	
 	
 }
@@ -20,7 +23,6 @@ void Server::init()
 
 void Server::run()
 {
-	std::cout << "server runnn";
 	running = true;
 	std::thread input_thread([&] {input();});
 	input_thread.detach();
@@ -35,14 +37,12 @@ void Server::run()
 		// checks that the new connection finishes properly
 		if (listener->accept(c_sock) != sf::Socket::Status::Done)
 		{
-			//Connection didn't finish properly remove it
 			connections.pop_back();
 			std::cout << "Connecion failed on server side" << std::endl;
 			continue;
 		}
 		std::cout << "Client connected @ " << c_sock.getRemotePort() << std::endl;
-
-		//create a thread that listens to the connected socket consturcted inside worker vector
+		
 		workers.emplace_back([&] {
 			std::cout << "Worker thread started" << std::endl;
 			listen(c_sock);
@@ -76,12 +76,9 @@ void Server::input()
 
 		sf::Packet packet = packetmanager.packData(str);
 
-		
-
 		std::lock_guard<std::mutex> lck(mutex);
 		for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 		{
-			//connection->send(reinterpret_cast<char*>(str.data()), str.length());
 			connection->send(packet);
 
 		}
@@ -95,19 +92,15 @@ void Server::input()
 
 void Server::listen(sf::TcpSocket& c_socket)
 {
-	std::cout << "LISTEN CALLED" << std::endl;
 	//keep socket active until connection is no longer valid
 	bool continue_receiving = true;
 
-	//char data[1028];
-	//std::size_t received;
 
 	while (continue_receiving)
 	{
 		sf::Packet packet;
 		sf::Socket::Status status = c_socket.receive(packet);
 		std::cout << "Receive status: " << static_cast<int>(status) << std::endl;
-		//sf::Socket::Status status = c_socket.receive(data, 1028, received);
 
 		if (status == sf::Socket::Status::Disconnected)
 		{
@@ -118,7 +111,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 		if (status == sf::Socket::Status::Done)
 		{
 			relay(packet, c_socket);
-			std::cout << " packet recieved by server";
+			
 
 			std::string string;
 			sf::Vector2f origin;
@@ -126,8 +119,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 
 			packetmanager.unPackData(packet, string, origin, destination);
 
-			std::cout << "Origin: " << origin.x << ", " << origin.y << std::endl;
-			std::cout << "Destination: " << destination.x << ", " << destination.y << std::endl;
+			
 
 			if (string.length() > 0)
 			{
@@ -137,28 +129,19 @@ void Server::listen(sf::TcpSocket& c_socket)
 			if (origin.x >= 0 && destination.x >= 0)
 			{
 				
-				//std::lock_guard<std::mutex> lck(board_mutex);
 				board->moveByCoords(origin, destination);
 			}
 
 		}
-
-		//if (received < 1028) { data[received] = '\0'; }
-		//relay(data, c_socket);
-
-		//std::cout << reinterpret_cast<char*>(data) << std::endl;
-
-	
-
 		
 	}
 
 	c_socket.disconnect();
 }
-// std::string buffer
+
 void Server::relay(sf::Packet packet, sf::TcpSocket& c_socket)
 {
-	//char* message = reinterpret_cast<char*>(buffer.data());
+	
 
 	std::lock_guard<std::mutex> lck(mutex);
 
@@ -166,7 +149,7 @@ void Server::relay(sf::Packet packet, sf::TcpSocket& c_socket)
 	{
 		if (connection->getRemotePort() != c_socket.getRemotePort())
 		{
-			//connection->send(message, buffer.size());
+			
 			connection->send(packet);
 		}
 	}

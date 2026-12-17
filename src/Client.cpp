@@ -10,6 +10,7 @@ void Client::connect()
 	if (socket->connect(*sf::IpAddress::fromString("127.0.0.1"), 53000) == sf::Socket::Status::Done)
 	{
 		std::cout << "You're connected!" << std::endl;
+		board->setNumber(1);
 		connected = true;
 	}
 	else
@@ -28,14 +29,10 @@ void Client::input()
 
 		sf::Packet packet = packetmanager.packData(str);
 
-		//sf::Packet packet = PacketManager::packData(str);
 		
 		if (connected)
 		{
-			//socket->send(reinterpret_cast<char*>(str.data()), str.length());
-			std::cout << "sending packet" << std::endl;
 			socket->send(packet);
-			std::cout << "sent packet" << std::endl;
 		}
 	}
 }
@@ -51,11 +48,8 @@ void Client::run()
 	//recieve messages
 	while (running)
 	{
-		//char static_buffer[1028];
 		while (connected)
 		{
-			//std::size_t recieved;
-			//sf::Socket::Status status = socket->receive(static_buffer, 1028, recieved);
 			sf::Packet packet;
 			sf::Socket::Status status = socket->receive(packet);
 
@@ -86,11 +80,6 @@ void Client::run()
 					
 					board->moveByCoords(origin, destination);
 				}
-
-				//treat all data as string and append null terminator
-				//if (recieved < 1028) static_buffer[recieved] = '\0';
-				//std::cout << static_buffer << std::endl;
-				
 			}
 		}
 	}

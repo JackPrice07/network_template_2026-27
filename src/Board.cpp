@@ -104,10 +104,9 @@ void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
     if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
     {
-        if (hover_tile->getPiece()->getPlayerID() == current_turn)
+        if (hover_tile->getPiece()->getPlayerID() == current_turn && hover_tile->getPiece()->getPlayerID() == playerNumber)
         {
-            std::cout << hover_tile->getPiece()->getPlayerID() << std::endl;
-            std::cout << "above player id" << std::endl;
+            
             hover_tile->clicked(event, held_piece);
 
             //last major thing needs fixing. Player game connected but there is no turn order....
@@ -147,12 +146,6 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
      
 
                moves.push_back({sf::Vector2f(piece->getOrigin()),sf::Vector2f(piece->getDestination())});
-
-
-                ///// MOVES IS EMPTY AND DOESN'T DO ANYTHING MEANING IT CANNOT BE PASSED THROUGH EACH GAMES... 
-                //PUT THE X AND Y VALUES OF THEM, INTO THE MOVES, WHICH WILL THEN CAUSE THE OTHER FUNCTIONS TO RUN....
-                //ALSO NEED TO DO MOVE BY CORDS, BUT I CANNOT DO MOVE BY CORDS YET UNTIL THIS PART IS DONE!!!!
-
 
                 endTurn();
             }
@@ -247,17 +240,7 @@ void Board::endTurn()
 
 void Board::moveByCoords(sf::Vector2f origin, sf::Vector2f destination)
 {
-    
-    
-
-    std::cout << "Origin Cords" << std::endl;
-    std::cout << origin.x << std::endl;
-    std::cout << origin.y << std::endl;
-    std::cout << "Piece Moved Too" << std::endl;
-    std::cout << destination.x << std::endl;
-    std::cout << destination.y << std::endl;
-
-
+   
     int originIndex = origin.x + origin.y * grid_size.x;
     int destinationIndex = destination.x + destination.y * grid_size.x;
 
@@ -267,10 +250,12 @@ void Board::moveByCoords(sf::Vector2f origin, sf::Vector2f destination)
     if (originTile.getPiece() != nullptr)
     {
         originTile.movePiece(destinationTile);
-        current_turn = 1 - current_turn;
-        std::cout << current_turn << std::endl;
     }
     
-
     endTurn();
+}
+
+void Board::setNumber(int number)
+{
+    playerNumber = number;
 }

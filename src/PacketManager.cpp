@@ -11,3 +11,5 @@ void PacketManager::unPackData(sf::Packet& _packet, std::string& _string, sf::Ve
 {
 	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
 }
+
+

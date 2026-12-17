@@ -15,8 +15,10 @@ public:
 	std::atomic<bool> running = false;
 	std::atomic<bool> connected = false;
 	Client(std::shared_ptr<Board> board);
+	
 
 private:
+	int clientPlayerNumber;
 	PacketManager packetmanager;
 	std::shared_ptr<Board> board;
 	std::unique_ptr<sf::TcpSocket> socket;

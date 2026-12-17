@@ -30,8 +30,12 @@ public:
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
 	void moveByCoords(sf::Vector2f origin, sf::Vector2f destination);
+	void setNumber(int number);
+	
 
 private:
+	
+	int playerNumber;
 
 	sf::RenderWindow& window;
 

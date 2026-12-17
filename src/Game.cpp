@@ -52,13 +52,13 @@ void Game::update(float dt)
         if (server != nullptr)
         {
             sf::Packet packet = packetmanager.packData("", moves.back().origin, moves.back().destination);
-            std::cout << "move piece" << std::endl;
+         
             server->send_move(packet);
         }
         else if (client != nullptr)
         {
             sf::Packet packet = packetmanager.packData("", moves.back().origin, moves.back().destination);
-            std::cout << "move piece" << std::endl;
+            
             client->send_move(packet);
         }
     }
@@ -80,9 +80,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Creating Server" << std::endl;
             server = std::make_unique<Server>(board);
             server->init();
-            //server->run();
             serverThread = std::thread(&Server::run, server.get());
-            //serverThread.join();
             serverThread.detach();
         }
         else if (joinText.getGlobalBounds().contains(sf::Vector2f(event->position)))
@@ -91,7 +89,6 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
             std::cout << "Attempting to connect to Server" << std::endl;
             client = std::make_unique<Client>(board);
             client->connect();
-            //client->run();
             clientThread = std::thread(&Client::run, client.get());
             clientThread.detach();
         }
